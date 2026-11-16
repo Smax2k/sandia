@@ -33,7 +33,13 @@ final class BlueLightReductionTests: XCTestCase {
     }
 
     func testKelvinUsesTheMiredInverse() {
-        let expected = 1 / (1 / 6504.0 + 0.4 * (1 / 1000.0 - 1 / 6504.0))
+        // Split into typed steps: the one-line form exceeds the type-checker
+        // budget of the compiler used by the CI runner.
+        let neutralMired: Double = 1 / 6504.0
+        let warmMired: Double = 1 / 1000.0
+        let fraction: Double = 0.4
+        let mired: Double = neutralMired + fraction * (warmMired - neutralMired)
+        let expected: Double = 1 / mired
         XCTAssertEqual(BlueLightReduction.kelvin(forFraction: 0.4), expected,
                        accuracy: 1e-9)
     }
