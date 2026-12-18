@@ -40,8 +40,8 @@ pkill -TERM -f "sandia/stream-deck/fr.jbahu.sandia.sdPlugin/bin/plugin.js"
 ```
 
 Icônes : `imgs/sandia.png` et `sandia@2x.png` (288×288), dérivées de
-`references/icone-molette-sandia-v5.png` généré par IMGEN puis redimensionné
-avec `image_transform`. Les brouillons et références de style restent dans
+`references/icone-molette-sandia-v5.png` généré par IMGEN, recadré au plus près
+du dessin (730×730 à 262,260) puis redimensionné avec `image_transform`. Les brouillons et références de style restent dans
 `references/` ; ils ne sont pas chargés par le plugin.
 
 ## Page 2 : dossier « Captures »
@@ -66,5 +66,8 @@ versions redimensionnées par `image_transform`.
 - Molette `col 3` (« Bureaux », raccourci qui passe d'un bureau macOS à
   l'autre) : `icons/page2/bureaux.png` — deux écrans encadrés de flèches.
 
-Sources 1254×1254 générées par IMGEN dans `references/page2-v1/`, réduites en
-288×288 par `image_transform`, posées avec `action_set_icon` du MCP Stream Deck.
+Sources 1254×1254 générées par IMGEN dans `references/page2-v1/`, recadrées au
+plus près du dessin puis réduites en 288×288 par `image_transform`, posées avec `action_set_icon` du MCP Stream Deck.
+
+Sur une molette, l'icône est affichée en tout petit dans le bandeau : une icône
+de molette doit remplir son carré, sans la marge noire des icônes de touches.
