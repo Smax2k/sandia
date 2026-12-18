@@ -1,0 +1,17 @@
+{
+  "name": "stream-deck-sandia",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Plugin Stream Deck « Sandia » : molette de chaleur de l'écran.",
+  "scripts": {
+    "build": "esbuild src/plugin.js --bundle --platform=node --format=esm --target=node20 --outfile=fr.jbahu.sandia.sdPlugin/bin/plugin.js --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\"",
+    "test": "node --test src/*.test.js"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^3.0.8"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
