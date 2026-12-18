@@ -58,3 +58,13 @@ remplacée par la molette Sandia (`fr.jbahu.sandia.warmth`, `col 1`) :
 Les sources 1254×1254 générées par IMGEN sont dans
 `references/captures-v1/` ; les fichiers 288×288 de `icons/captures/` sont les
 versions redimensionnées par `image_transform`.
+
+## Page 2 : icônes des autres molettes
+
+- Molette `col 0` (« Luminosité », luminosité des touches du Stream Deck) :
+  `icons/page2/luminosite-stream-deck.png` — pavé de touches avec un soleil.
+- Molette `col 3` (« Bureaux », raccourci qui passe d'un bureau macOS à
+  l'autre) : `icons/page2/bureaux.png` — deux écrans encadrés de flèches.
+
+Sources 1254×1254 générées par IMGEN dans `references/page2-v1/`, réduites en
+288×288 par `image_transform`, posées avec `action_set_icon` du MCP Stream Deck.
