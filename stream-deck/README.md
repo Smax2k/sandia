@@ -64,7 +64,9 @@ versions redimensionnées par `image_transform`.
 - Molette `col 0` (« Luminosité », luminosité des touches du Stream Deck) :
   `icons/page2/luminosite-stream-deck.png` — pavé de touches avec un soleil.
 - Molette `col 3` (« Bureaux », raccourci qui passe d'un bureau macOS à
-  l'autre) : `icons/page2/bureaux.png` — deux écrans encadrés de flèches.
+  l'autre) : `icons/page2/bureaux.png` — un écran avec deux chevrons ‹ ›, trait
+  épais (source `references/page2-v2/bureaux-a.png`) ; la première version, deux
+  écrans côte à côte, était trop large et illisible une fois réduite.
 
 Sources 1254×1254 générées par IMGEN dans `references/page2-v1/`, recadrées au
 plus près du dessin puis réduites en 288×288 par `image_transform`, posées avec `action_set_icon` du MCP Stream Deck.
