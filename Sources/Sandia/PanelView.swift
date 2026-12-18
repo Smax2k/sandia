@@ -122,31 +122,17 @@ struct PanelView: View {
 
     // MARK: - Sections
 
-    /// The schedule and the display controls share one compact block: each
-    /// boundary is a row pairing its filter strength with the time it applies,
-    /// then Darkroom and the pause sit on a single control strip. The fade now
-    /// lives in the advanced group with the tint and the keyboard backlight.
+    /// The schedule and the display controls share one compact block. A single
+    /// filter bar follows the current phase automatically — night filter after
+    /// sunset, day filter after sunrise — and the two boundary times, Darkroom
+    /// and the pause share one row below it. The fade lives in the advanced
+    /// group with the tint and the keyboard backlight.
     private var scheduleBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
-            filterRow(title: L("Sunset"),
-                      label: L("Night filter"),
-                      value: reductionText(preferences.nightKelvin),
-                      time: \.nightStart) {
-                filterSlider(Binding(get: { preferences.nightKelvin },
-                                     set: { actions.setNightKelvin($0) }))
-            }
+            activeFilterBar
 
             rowSeparator
-            filterRow(title: L("Sunrise"),
-                      label: L("Day filter"),
-                      value: reductionText(preferences.dayKelvin),
-                      time: \.nightEnd) {
-                filterSlider(Binding(get: { preferences.dayKelvin },
-                                     set: { actions.setDayKelvin($0) }))
-            }
-
-            rowSeparator
-            controlStrip
+            controlRow
 
             // The slider only concerns the darkroom red intensity, so it is
             // meaningless — and looks like a screen setting — while it is off.
@@ -166,12 +152,54 @@ struct PanelView: View {
         .padding(.vertical, 9)
     }
 
-    /// The control strip pairs Darkroom on the leading edge with the pause at
-    /// the trailing edge. Its labels keep their intrinsic width, so the two
-    /// controls stay aligned without a middle column now that the fade has
-    /// moved into the advanced group.
-    private var controlStrip: some View {
+    /// The one filter bar: its target switches with the schedule, at the same
+    /// halfway point the header calls Night or Day. During the fade the stored
+    /// setting of the active phase is what it edits; the header keeps showing
+    /// the look actually applied.
+    private var activeFilterBar: some View {
+        let phase = filterPhase(at: Date())
+        let kelvin = phase == .night ? preferences.nightKelvin : preferences.dayKelvin
+        let label = phase == .night ? L("Night filter") : L("Day filter")
+        let binding = Binding<Double>(
+            get: {
+                switch phase {
+                case .night: preferences.nightKelvin
+                case .day: preferences.dayKelvin
+                }
+            },
+            set: { value in
+                switch phase {
+                case .night: actions.setNightKelvin(value)
+                case .day: actions.setDayKelvin(value)
+                }
+            })
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Image(systemName: phase == .night ? "moon.fill" : "sun.max.fill")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                Text(label)
+                Spacer(minLength: 8)
+                Text(reductionText(kelvin))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+            filterSlider(binding)
+                .accessibilityLabel(label)
+        }
+    }
+
+    /// One compact row: the sunset and sunrise times, then Darkroom and the
+    /// pause. Small controls keep all four columns on a single line in French
+    /// and English; each keeps its caption above it so nothing needs a tooltip.
+    private var controlRow: some View {
         HStack(alignment: .top, spacing: 8) {
+            scheduleTime(title: L("Sunset"), keyPath: \.nightStart)
+            scheduleTime(title: L("Sunrise"), keyPath: \.nightEnd)
+
+            Spacer(minLength: 0)
+
             labelledColumn(L("Darkroom")) {
                 Toggle("", isOn: Binding(get: { preferences.isDarkroom },
                                          set: { actions.setDarkroom($0) }))
@@ -180,52 +208,42 @@ struct PanelView: View {
                     .controlSize(.small)
             }
 
-            Spacer(minLength: 8)
-
             labelledColumn(L("Pause")) {
                 Button(isPaused ? L("Resume") : L("Pause 1 h")) { actions.togglePause() }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
+                    .fixedSize()
                     .disabled(!preferences.isEnabled)
             }
         }
+    }
+
+    private func scheduleTime(title: String,
+                              keyPath: ReferenceWritableKeyPath<Preferences, TimeOfDay>) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            DatePicker(title,
+                       selection: timeBinding(keyPath),
+                       displayedComponents: .hourAndMinute)
+                .labelsHidden()
+                .fixedSize()
+                .font(.caption.monospacedDigit())
+                .controlSize(.small)
+        }
+        .fixedSize()
+    }
+
+    private func filterPhase(at date: Date) -> FilterPhase {
+        preferences.schedule(at: date).filterPhase(at: date)
     }
 
     /// A hairline between two rows, with just enough breathing room to read as
     /// a separation rather than another row of content.
     private var rowSeparator: some View {
         Divider().padding(.vertical, 6)
-    }
-
-    /// One schedule boundary: the filter strength with its full-width slider,
-    /// then the clock time in a fixed-width column so both rows line up.
-    private func filterRow<SliderContent: View>(title: String,
-                                                label: String,
-                                                value: String,
-                                                time keyPath: ReferenceWritableKeyPath<Preferences, TimeOfDay>,
-                                                @ViewBuilder slider: () -> SliderContent) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 8) {
-                    Text(label)
-                    Spacer(minLength: 8)
-                    Text(value)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                }
-                slider()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            labelledColumn(title) {
-                DatePicker(title,
-                           selection: timeBinding(keyPath),
-                           displayedComponents: .hourAndMinute)
-                    .labelsHidden()
-                    .fixedSize()
-                    .font(.body.monospacedDigit())
-            }
-        }
     }
 
     /// The backlight speaks percent: the slider and its scroll share one binding.

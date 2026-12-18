@@ -182,4 +182,35 @@ final class ScheduleTests: XCTestCase {
         XCTAssertEqual(schedule.targetKelvin(at: instant, calendar: calendar), 6500, accuracy: accuracy)
         XCTAssertEqual(schedule.targetKelvin(at: instant, calendar: tokyo), 2700, accuracy: accuracy)
     }
+
+    // MARK: Single bar phase
+
+    func testFilterPhaseFollowsTheFadeHalfwayPoint() {
+        let schedule = Schedule() // 20:00 sunset, 07:00 sunrise, 30 min fade
+        XCTAssertEqual(schedule.filterPhase(at: date(12, 0), calendar: calendar), .day)
+        XCTAssertEqual(schedule.filterPhase(at: date(19, 59), calendar: calendar), .day)
+        XCTAssertEqual(schedule.filterPhase(at: date(20, 0), calendar: calendar), .night)
+        XCTAssertEqual(schedule.filterPhase(at: date(23, 0), calendar: calendar), .night)
+        XCTAssertEqual(schedule.filterPhase(at: date(6, 59), calendar: calendar), .night)
+        // At the exact midpoint the weight is 0.5, which the header already
+        // counts as Night; the day phase begins just after it.
+        XCTAssertEqual(schedule.filterPhase(at: date(7, 0), calendar: calendar), .night)
+        XCTAssertEqual(schedule.filterPhase(at: date(7, 1), calendar: calendar), .day)
+    }
+
+    func testFilterPhaseWithZeroFadeSwitchesAtTheBoundaries() {
+        let schedule = Schedule(transitionMinutes: 0)
+        XCTAssertEqual(schedule.filterPhase(at: date(19, 59, 59), calendar: calendar), .day)
+        XCTAssertEqual(schedule.filterPhase(at: date(20, 0), calendar: calendar), .night)
+        XCTAssertEqual(schedule.filterPhase(at: date(6, 59, 59), calendar: calendar), .night)
+        XCTAssertEqual(schedule.filterPhase(at: date(7, 0), calendar: calendar), .day)
+    }
+
+    func testFilterPhaseIsAlwaysDayForAnEmptyWindow() {
+        let t = TimeOfDay(hour: 9, minute: 0)
+        let schedule = Schedule(nightStart: t, nightEnd: t, transitionMinutes: 30)
+        for hour in [0, 6, 9, 12, 21] {
+            XCTAssertEqual(schedule.filterPhase(at: date(hour, 0), calendar: calendar), .day)
+        }
+    }
 }

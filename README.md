@@ -4,7 +4,7 @@
 
 A tiny macOS menu bar app that warms the screen in the evening by rewriting the display gamma tables, like f.lux. It replaces f.lux on our Macs.
 
-<img src="docs/screenshot.png" width="392" alt="Sandia panel: the 24-hour curve, night and day filter settings">
+<img src="docs/screenshot.png" width="392" alt="Sandia panel: the 24-hour curve, the single filter bar for the current phase, schedule times, Darkroom and Pause">
 
 ## Install
 
@@ -15,7 +15,8 @@ macOS 15 (Sequoia) or later. The app must live in `/Applications`: that is what 
 ## Features
 
 - A 24-hour blue-light reduction curve with a readable time marker.
-- Adjustable night and day blue-light reduction, from 0 % (a neutral screen, 6,504 K, D65) to 100 % (the warmest point, 1,000 K). The slider runs from full reduction on the left to neutral on the right.
+- One filter bar that follows the day/night phase automatically: it edits the night filter after sunset and the day filter after sunrise, from 0 % (a neutral screen, 6,504 K, D65) to 100 % (the warmest point, 1,000 K). The slider runs from full reduction on the left to neutral on the right. The two schedule times, Darkroom and Pause share one compact row.
+- A Stream Deck + dial (`stream-deck/` plugin) moves the same active filter over a loopback-only local control channel; pressing the dial toggles Sandia.
 - The percentage is the strength of the software filter on the warm track, not a measurement of the blue light removed or of the light reaching your eyes.
 - **Advanced settings**, collapsed by default: a red–amber tint axis layered on the scheduled look, then the fade and keyboard rows. The tint only moves green, and the main slider still sets the intensity, so at 0 % it has no effect.
 - A gradual fade around sunset and sunrise.
@@ -41,7 +42,7 @@ xcodegen generate
 xcodebuild -project Sandia.xcodeproj -scheme Sandia -configuration Release build
 ```
 
-Tests (113):
+Tests (116):
 
 ```sh
 swift test
@@ -74,7 +75,7 @@ swiftc -swift-version 5 -I "$BIN" \
 
 ## Origin
 
-A personal fork of [fabianwgl/dvsk](https://github.com/fabianwgl/dvsk) (MIT), taken at commit `86f149a` after a full code review: no external dependency, no network call, no subprocess, the only private API being `CoreBrightness` for the keyboard backlight.
+A personal fork of [fabianwgl/dvsk](https://github.com/fabianwgl/dvsk) (MIT), taken at commit `86f149a` after a full code review: no external dependency, no external network call, no subprocess, the only private API being `CoreBrightness` for the keyboard backlight. A loopback-only control server (`127.0.0.1:47820`, gated by a per-install token) serves the Stream Deck plugin; `--reset` still works without it.
 
 **We do not follow upstream updates.** A maintainer can change their repository at any time; an automatic update would import unreviewed code. If an upstream fix matters to us, it is reviewed and reapplied by hand.
 
@@ -83,7 +84,8 @@ The original `LICENSE` is kept: the code derives from an MIT project.
 ## Layout
 
 - `Sources/SandiaCore/` — pure logic, no AppKit: colour, schedule, solar computation. Tests live here.
-- `Sources/Sandia/` — interface: menu bar icon, popover, gamma, keyboard backlight.
+- `Sources/Sandia/` — interface: menu bar icon, popover, gamma, keyboard backlight, local control server.
+- `stream-deck/` — Stream Deck plugin `fr.jbahu.sandia.warmth` (dial) and its tests.
 - `Resources/*.lproj/Localizable.strings` — translations; English is the base language.
 - `Tests/SandiaCoreTests/` — unit tests for `SandiaCore`.
 - `project.yml` — source of the Xcode project. Do not edit `Sandia.xcodeproj` by hand: it is regenerated.

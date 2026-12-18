@@ -4,16 +4,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let preferences = Preferences()
     private lazy var engine = Engine(preferences: preferences)
     private var menuController: MenuController?
+    private var controlServer: ControlServer?
     private var signalSources: [DispatchSourceSignal] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         installSignalHandlers()
         preferences.pausedUntil = nil // a pause never survives a relaunch
-        menuController = MenuController(engine: engine, preferences: preferences)
+        let control = ControlService(preferences: preferences, engine: engine)
+        menuController = MenuController(engine: engine, preferences: preferences, control: control)
+        do {
+            let server = try ControlServer(service: control)
+            server.start()
+            controlServer = server
+        } catch {
+            NSLog("Sandia: could not prepare the control channel: \(error)")
+        }
         engine.start()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        controlServer?.stop()
         engine.shutdown()
     }
 

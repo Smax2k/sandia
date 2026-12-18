@@ -6,6 +6,7 @@ import SwiftUI
 final class MenuController: NSObject, NSPopoverDelegate {
     private let engine: Engine
     private let preferences: Preferences
+    private let control: ControlService
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let popover = NSPopover()
     private let model: PanelModel
@@ -15,9 +16,10 @@ final class MenuController: NSObject, NSPopoverDelegate {
     /// so ignore the action that follows that close instead of reopening it.
     private var reopenSuppressedUntil = Date.distantPast
 
-    init(engine: Engine, preferences: Preferences) {
+    init(engine: Engine, preferences: Preferences, control: ControlService) {
         self.engine = engine
         self.preferences = preferences
+        self.control = control
         model = PanelModel(resolved: engine.lastResolved)
         super.init()
 
@@ -138,22 +140,11 @@ final class MenuController: NSObject, NSPopoverDelegate {
     // MARK: - Actions
 
     private func setDayKelvin(_ raw: Double) {
-        setTemperature(raw, at: \.dayKelvin)
+        control.setTemperature(raw, phase: .day)
     }
 
     private func setNightKelvin(_ raw: Double) {
-        setTemperature(raw, at: \.nightKelvin)
-    }
-
-    private func setTemperature(_ raw: Double,
-                                at keyPath: ReferenceWritableKeyPath<Preferences, Double>) {
-        guard raw.isFinite else { return }
-        // Kelvin stays the stored unit, unrounded: 6,504 K must survive as the
-        // exact neutral end instead of being snapped to 6,500 K.
-        let kelvin = BlueLightReduction.clampedKelvin(raw)
-        preferences.pausedUntil = nil // touching the slider means "show me", so end any pause
-        preferences[keyPath: keyPath] = kelvin
-        engine.preview(kelvin: kelvin)
+        control.setTemperature(raw, phase: .night)
     }
 
     private func setDarkroom(_ on: Bool) {

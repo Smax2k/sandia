@@ -4,7 +4,7 @@
 
 Application de barre des menus pour macOS qui réchauffe l'écran le soir en agissant sur les tables gamma, comme f.lux. Elle remplace f.lux sur nos Mac.
 
-<img src="docs/screenshot.png" width="392" alt="Panneau Sandia : courbe sur 24 h, réglages des filtres de nuit et de jour">
+<img src="docs/screenshot.png" width="392" alt="Panneau Sandia : courbe sur 24 h, barre de filtre unique pour la phase en cours, horaires, Darkroom et Pause">
 
 ## Installer
 
@@ -15,7 +15,8 @@ macOS 15 (Sequoia) ou plus récent. L'app vit dans `/Applications` : c'est de l�
 ## Ce qu'elle fait
 
 - Courbe de réduction du bleu sur 24 h, avec un repère d'heure lisible.
-- Réduction du bleu réglable de nuit et de jour, de 0 % (écran neutre, 6 504 K, D65) à 100 % (le point le plus chaud, 1 000 K). Le curseur va de la réduction maximale à gauche au neutre à droite.
+- Une seule barre de filtre qui suit automatiquement la phase jour/nuit : elle règle le filtre de nuit après le coucher et le filtre de jour après le lever, de 0 % (écran neutre, 6 504 K, D65) à 100 % (le point le plus chaud, 1 000 K). Le curseur va de la réduction maximale à gauche au neutre à droite. Les deux horaires, Darkroom et Pause tiennent sur une seule rangée compacte.
+- Une molette du Stream Deck + (plugin `stream-deck/`) déplace le même filtre actif via un canal de contrôle local limité à la boucle locale ; un appui active ou désactive Sandia.
 - Le pourcentage est la force du filtre logiciel sur la plage chaude, pas une mesure de la quantité de bleu retirée ni de la lumière qui atteint l'œil.
 - **Réglages avancés**, repliés par défaut : axe de teinte rouge–ambre posé sur le rendu programmé, puis les lignes du fondu et du clavier. La teinte n'agit que sur le vert, et le curseur principal règle toujours l'intensité : à 0 %, elle n'a aucun effet.
 - Fondu progressif autour du coucher et du lever.
@@ -41,7 +42,7 @@ xcodegen generate
 xcodebuild -project Sandia.xcodeproj -scheme Sandia -configuration Release build
 ```
 
-Tests (113) :
+Tests (116) :
 
 ```sh
 swift test
@@ -74,7 +75,7 @@ swiftc -swift-version 5 -I "$BIN" \
 
 ## Origine
 
-Fork personnel de [fabianwgl/dvsk](https://github.com/fabianwgl/dvsk) (MIT), repris au commit `86f149a` après relecture complète du code : aucune dépendance externe, aucun appel réseau, aucun sous-processus, la seule API privée étant `CoreBrightness` pour le rétroéclairage clavier.
+Fork personnel de [fabianwgl/dvsk](https://github.com/fabianwgl/dvsk) (MIT), repris au commit `86f149a` après relecture complète du code : aucune dépendance externe, aucun appel réseau externe, aucun sous-processus, la seule API privée étant `CoreBrightness` pour le rétroéclairage clavier. Un serveur de contrôle limité à la boucle locale (`127.0.0.1:47820`, protégé par un jeton propre à l'installation) sert le plugin Stream Deck ; `--reset` fonctionne toujours sans lui.
 
 **On ne suit pas les mises à jour de l'amont.** Un mainteneur peut modifier son dépôt à tout moment ; une mise à jour automatique importerait du code non relu. Si une correction amont nous intéresse, elle est relue et réappliquée à la main.
 
@@ -83,7 +84,8 @@ Le fichier `LICENSE` d'origine est conservé : le code dérive d'un projet MIT.
 ## Organisation
 
 - `Sources/SandiaCore/` — logique pure, sans AppKit : couleur, horaire, calcul solaire. C'est là que vont les tests.
-- `Sources/Sandia/` — interface : icône de barre des menus, popover, gamma, rétroéclairage.
+- `Sources/Sandia/` — interface : icône de barre des menus, popover, gamma, rétroéclairage, serveur de contrôle local.
+- `stream-deck/` — plugin Stream Deck `fr.jbahu.sandia.warmth` (molette) et ses tests.
 - `Resources/*.lproj/Localizable.strings` — traductions ; l'anglais est la langue de base.
 - `Tests/SandiaCoreTests/` — tests unitaires de `SandiaCore`.
 - `project.yml` — source du projet Xcode. Ne pas éditer `Sandia.xcodeproj` à la main : il est régénéré.

@@ -25,6 +25,8 @@ Seulement sur demande explicite de Jonathan :
 - L'interface parle en **réduction du bleu** : 0 % = écran neutre (6 504 K, D65), 100 % = filtre maximal (1 000 K). Le curseur va de 100 % à gauche à 0 % à droite.
 - Le kelvin reste l'unité interne (`Preferences`, `Schedule`, `ColorTemperature`), borné à 1 000–6 504 K pour ce filtre. La fraction 0–1 de `BlueLightReduction` est l'unité du noyau ; les vues affichent des pourcentages.
 - C'est la force du filtre logiciel le long de la plage chaude (échelle mired), pas une mesure de la quantité de bleu retirée ni de la lumière.
+- Interface : une seule barre de filtre, qui suit la phase courante (`Schedule.filterPhase(at:)`, seuil 0,5 du fondu comme l'en-tête) et règle donc le filtre de jour ou de nuit selon l'heure. Les horaires, Darkroom et Pause tiennent sur une seule rangée.
+- Contrôle local : serveur HTTP sur `127.0.0.1:47820` (`ControlServer.swift`), jeton `~/Library/Application Support/Sandia/control-token` (chmod 600), en-tête `X-Sandia-Token`. Le plugin Stream Deck `stream-deck/` consomme `/state`, `/adjust`, `/toggle` ; toute modification d'API ou de phase se répercute dans les deux.
 
 ## Règles
 

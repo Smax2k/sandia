@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, decision, why, alternatives. Product decisions are in `docs/product/decisions.md`.
 
+## 2026-12-15 Single filter bar and local Stream Deck control
+
+- **Decision:** the panel has one filter bar. It edits whichever phase `Schedule.filterPhase(at:)` selects (`nightWeight >= 0.5`, the same threshold the header and menu bar icon use for Night/Day), so the slider switches between the night and day filters on its own. The sunset/sunrise times, Darkroom and Pause sit in one compact row. A loopback-only HTTP server (`ControlServer.swift`, `127.0.0.1:47820`) exposes `GET /state`, `POST /adjust {deltaPercent}` and `POST /toggle {enabled?}` to local clients, authenticated by a per-install 0600 token file in Application Support (`X-Sandia-Token`). The Stream Deck plugin lives in `stream-deck/` (`fr.jbahu.sandia.warmth`) and calls those routes; it launches Sandia in the background on the first rotation if needed.
+- **Why:** requested by Jonathan — two sliders were redundant because only the current schedule phase matters in everyday use, and he wanted the Stream Deck + dial to move the same active filter. Loopback binding plus a custom header token prevents a random web page from driving the filter through localhost.
+- **Alternatives:** letting the dial set a separate temporary manual override (rejected: it would diverge from the bar and the stored day/night setting); no authentication (rejected: CSRF from a browser); adding an MCP server to Sandia (unnecessary for a single plugin; an HTTP endpoint is simpler and testable with curl).
+
 ## 2026-11-13 English base language, French localization
 
 - **Decision:** the views keep English literals as their base wording, `Resources/en.lproj/Localizable.strings` repeats them, and `Resources/fr.lproj/Localizable.strings` holds the French translation. `CFBundleDevelopmentRegion` is `en` and both localizations are declared in `AppInfo.plist`. `bundle.sh` copies every `*.lproj` into the hand-made app.
